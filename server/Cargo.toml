@@ -1,0 +1,23 @@
+[package]
+name = "corporate-chaos-module"
+version = "0.1.0"
+edition = "2024"
+
+# Both the module package and the workspace root. `domain/` is the pure core: a crate that
+# links `spacetimedb` can't build a native test binary, so anything worth testing lives there.
+# `domain-wasm/` wraps it for the browser and builds only when the client asks.
+[workspace]
+members = ["domain", "domain-wasm"]
+default-members = [".", "domain"]
+
+[lib]
+crate-type = ["cdylib"]
+# No test target: it can't link natively (see above). `cargo test` here runs `domain`'s.
+test = false
+doctest = false
+
+[dependencies]
+# Kept at the installed `spacetime` CLI's minor version, as the client's `spacetimedb` is.
+spacetimedb = { version = "2.16.*" }
+domain = { path = "domain" }
+log = "0.4"

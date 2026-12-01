@@ -1,0 +1,15 @@
+[package]
+name = "domain-wasm"
+version = "0.1.0"
+edition = "2024"
+
+# The browser's copy of `domain`. Built by the client's `npm run domain`; the `wasm-bindgen`
+# CLI must match the version pinned here.
+[lib]
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+domain = { path = "../domain" }
+wasm-bindgen = "=0.2.130"

@@ -1,0 +1,9 @@
+[package]
+name = "domain"
+version = "0.1.0"
+edition = "2024"
+
+# The game's rules as pure functions: the module decides with them and the browser shows the
+# same answers through `domain-wasm`. Never add `spacetimedb` here: a crate that links it
+# can't build a native test binary, and this crate is where the tests live.
+[dependencies]

@@ -1,0 +1,26 @@
+node_modules/
+dist/
+coverage/
+*.log
+
+# Rust: the module's workspace and the desktop shell each build into their own target/
+target/
+
+# Built from server/domain-wasm by `npm run domain` in client/
+client/src/domain-wasm/
+
+# The zips of `npm run ship`
+/out/
+
+# Tauri's generated schemas
+client/src-tauri/gen/
+
+# local CLI state and secrets
+spacetime.local.json
+.env.local
+.env.*.local
+
+.vscode/*
+.idea/
+.DS_Store
+Thumbs.db

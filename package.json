@@ -1,0 +1,25 @@
+{
+  "name": "corporate-chaos",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client"
+  ],
+  "scripts": {
+    "test": "cargo test -q --manifest-path server/Cargo.toml && npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write client scripts",
+    "format:check": "prettier --check client scripts",
+    "publish:local": "spacetime publish --server local --module-path server corporate-chaos --yes",
+    "ship": "node scripts/ship.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "fflate": "^0.8.2",
+    "prettier": "^3.10.1",
+    "typescript": "^7.0.2"
+  }
+}

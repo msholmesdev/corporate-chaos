@@ -1,0 +1,5 @@
+dist/
+target/
+client/src/module_bindings/
+client/src/domain-wasm/
+client/src-tauri/gen/

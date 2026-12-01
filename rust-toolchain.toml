@@ -1,0 +1,4 @@
+# One Rust for the module, the browser's copy of its rules and the desktop shell.
+[toolchain]
+channel = "1.99.0"
+targets = ["wasm32-unknown-unknown"]

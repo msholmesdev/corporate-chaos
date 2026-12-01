@@ -1,0 +1,85 @@
+# Builds the game for Windows, Linux and the browser, and on a tag v* attaches the
+# three zips to a GitHub release with release.json, the tag and each zip's SHA-256,
+# which the Clanker launcher and games page read. Run it by hand from the Actions
+# tab to get the zips as artifacts without a release.
+#
+# The zips are built by scripts/ship.ts, the same as `npm run ship` on a machine.
+# The client they hold connects to the module client/.env.production names, so
+# publish the module there before tagging.
+name: ship
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, what: desktop }
+          # An older Ubuntu, so the program runs on older Linux too.
+          - { os: ubuntu-22.04, what: desktop }
+          - { os: ubuntu-latest, what: web }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Tauri's list for Debian and Ubuntu (v2.tauri.app/start/prerequisites).
+      - name: The web view's libraries, on Linux
+        if: runner.os == 'Linux' && matrix.what == 'desktop'
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev
+          libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: wasm-bindgen, the version server/domain-wasm pins
+        shell: bash
+        run: |
+          version=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' server/domain-wasm/Cargo.toml)
+          cargo install wasm-bindgen-cli --version "$version" --locked
+
+      - run: npm ci
+
+      - name: Ship
+        run: npm run ship -- ${{ matrix.what }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ship-${{ matrix.os }}-${{ matrix.what }}
+          path: out/ship/*.zip
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: release.json, the tag and the SHA-256 of each zip
+        run: node scripts/ship.ts release --tag "$GITHUB_REF_NAME" --dir dist
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/release.json
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
