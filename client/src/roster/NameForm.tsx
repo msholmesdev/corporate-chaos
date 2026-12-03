@@ -6,8 +6,17 @@ import { useState, type FormEvent } from "react";
 import { cleanName, nameMax, nameProblem } from "../domain/domain.ts";
 import type { Intents } from "../net/useIntents.ts";
 
-export function NameForm({ current, intents }: { current: string | undefined; intents: Intents }) {
-  const [draft, setDraft] = useState(current ?? "");
+export function NameForm({
+  current,
+  suggested,
+  intents,
+}: {
+  current: string | undefined;
+  /** The player's name in the Clanker hub, offered until they pick one here. */
+  suggested?: string | undefined;
+  intents: Intents;
+}) {
+  const [draft, setDraft] = useState(current ?? suggested ?? "");
   const [sending, setSending] = useState(false);
   const cleaned = cleanName(draft);
   // Nothing typed yet is not an error to show.

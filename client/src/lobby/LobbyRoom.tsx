@@ -14,6 +14,7 @@ import {
   Tooltip,
 } from "@mantine/core";
 import { IconDoorExit, IconPlayerPlay } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { kinds, limits, startProblem } from "../domain/domain.ts";
 import type { Game } from "../module_bindings/types.ts";
 import type { Intents } from "../net/useIntents.ts";
@@ -22,7 +23,18 @@ import type { Boss } from "../table/model.ts";
 import { RepToken } from "../table/RepToken.tsx";
 import { kind } from "../domain/domain.ts";
 
-export function LobbyRoom({ game, bosses, intents }: { game: Game; bosses: readonly Boss[]; intents: Intents }) {
+export function LobbyRoom({
+  game,
+  bosses,
+  intents,
+  friends,
+}: {
+  game: Game;
+  bosses: readonly Boss[];
+  intents: Intents;
+  /** The Friends button, whose drawer invites a friend to this table. */
+  friends: ReactNode;
+}) {
   const { winTargetMin, winTargetMax, maxBosses } = limits();
   const mine = bosses.find((boss) => boss.me);
   const hosting = mine !== undefined && mine.id === game.host.toHexString();
@@ -33,9 +45,12 @@ export function LobbyRoom({ game, bosses, intents }: { game: Game; bosses: reado
       <Stack gap="md">
         <Group justify="space-between">
           <Title order={2}>{game.name}</Title>
-          <Button variant="default" leftSection={<IconDoorExit size={16} />} onClick={() => void intents.leaveGame()}>
-            {hosting ? "Close the table" : "Leave"}
-          </Button>
+          <Group gap="sm">
+            {friends}
+            <Button variant="default" leftSection={<IconDoorExit size={16} />} onClick={() => void intents.leaveGame()}>
+              {hosting ? "Close the table" : "Leave"}
+            </Button>
+          </Group>
         </Group>
 
         <Group align="stretch" wrap="nowrap" gap="md">

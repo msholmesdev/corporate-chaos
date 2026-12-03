@@ -1,5 +1,6 @@
 // Which screen: connecting, then your name, then the tables to join, then the table you sit at, first as its
-// lobby and then as the game. The rows say where you are; nothing is routed.
+// lobby and then as the game. The rows say where you are; nothing is routed. Beside the game, the Clanker hub:
+// friends, where they are, and invites to a table.
 
 import { Badge, Container, Group, Stack, Title } from "@mantine/core";
 import { IconBuildingSkyscraper } from "@tabler/icons-react";
@@ -10,7 +11,11 @@ import { LobbyRoom } from "./lobby/LobbyRoom.tsx";
 import { countSeats, offices } from "./lobby/lobby.ts";
 import { Offices } from "./lobby/Offices.tsx";
 import { tables } from "./module_bindings/index.ts";
-import { DATABASE, URI, forgetIdentity } from "./net/connection.ts";
+import type { Account } from "./account/useAccount.ts";
+import { FriendsButton } from "./hub/FriendsDrawer.tsx";
+import { InvitesCard } from "./hub/InvitesCard.tsx";
+import { useHub } from "./hub/useHub.ts";
+import { DATABASE, URI } from "./net/connection.ts";
 import { useIntents } from "./net/useIntents.ts";
 import { NameForm } from "./roster/NameForm.tsx";
 import { Roster } from "./roster/Roster.tsx";
@@ -20,7 +25,7 @@ import { bosses as seatBosses } from "./table/model.ts";
 import { TableScreen } from "./table/TableScreen.tsx";
 import { PALETTE } from "./theme.ts";
 
-export function App() {
+export function App({ token, account }: { token: string; account: Account }) {
   const { isActive, identity, connectionError } = useSpacetimeDB();
   const [players, playersReady] = useTable(tables.player);
   const [games, gamesReady] = useTable(tables.game);
@@ -65,6 +70,18 @@ export function App() {
     [seats, game?.id],
   );
 
+  const hub = useHub(URI, DATABASE, token, account.token, game?.id);
+  const lobbyTable = game && game.phase.tag === "Lobby" ? game.id : undefined;
+  const friends = (
+    <FriendsButton
+      hub={hub}
+      database={DATABASE}
+      lobbyTable={lobbyTable}
+      join={intents.joinGame}
+      signOut={account.signOut}
+    />
+  );
+
   if (!(playersReady && gamesReady && seatsReady)) {
     if (connectionError) {
       return (
@@ -73,7 +90,7 @@ export function App() {
           detail={`${DATABASE} at ${URI}: ${connectionError.message}`}
           actions={[
             { label: "Try again", onClick: () => location.reload() },
-            { label: "Forget the saved identity and retry", onClick: forgetIdentity },
+            { label: "Sign out", onClick: account.signOut },
           ]}
         />
       );
@@ -87,7 +104,9 @@ export function App() {
     );
   }
   if (game) {
-    return <LobbyRoom game={game} bosses={seatBosses(tableSeats, [], people, me)} intents={intents} />;
+    return (
+      <LobbyRoom game={game} bosses={seatBosses(tableSeats, [], people, me)} intents={intents} friends={friends} />
+    );
   }
 
   const mine = players.find((p) => p.identity.toHexString() === me);
@@ -99,10 +118,19 @@ export function App() {
             <IconBuildingSkyscraper size={32} />
             <Title order={1}>Corporate Chaos</Title>
           </Group>
-          {!isActive && <Badge color={PALETTE.problem}>Reconnecting…</Badge>}
+          <Group gap="sm">
+            {!isActive && <Badge color={PALETTE.problem}>Reconnecting…</Badge>}
+            {friends}
+          </Group>
         </Group>
         {/* Keyed by the stored name, so a rename from another window refills the box. */}
-        <NameForm key={mine?.name ?? ""} current={mine?.name} intents={intents} />
+        <NameForm
+          key={mine?.name ?? hub.me?.name ?? ""}
+          current={mine?.name}
+          suggested={hub.me?.name}
+          intents={intents}
+        />
+        {mine?.name !== undefined && <InvitesCard hub={hub} database={DATABASE} join={intents.joinGame} />}
         {mine?.name !== undefined && <Offices offices={list} intents={intents} />}
         <Roster lines={lines} />
       </Stack>

@@ -3,3 +3,5 @@ target/
 client/src/module_bindings/
 client/src/domain-wasm/
 client/src-tauri/gen/
+client/src/hub_bindings/
+client/dev/

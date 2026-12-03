@@ -18,7 +18,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
-    "desktop": "tauri build --no-bundle"
+    "desktop": "tauri build --no-bundle",
+    "generate:hub": "spacetime generate --lang typescript --out-dir src/hub_bindings --module-path ../../../../clanker-engine/crates/net/hub -y"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -26,6 +27,7 @@
     "@mantine/hooks": "^9.8.3",
     "@mantine/notifications": "^9.8.3",
     "@tabler/icons-react": "3.54.0",
+    "@tauri-apps/api": "^2.13.0",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

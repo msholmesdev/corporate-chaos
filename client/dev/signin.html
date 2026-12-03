@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in - Clanker Games</title>
+<style>
+  body { margin: 0; padding: 32px; background: #14171f; color: #e8ecf4;
+         font: 16px system-ui, sans-serif; }
+  p { max-width: 32em; line-height: 1.5; }
+  .dim { color: #8b93a7; font-size: 13px; }
+</style>
+</head>
+<body>
+<p id="said">Signing in…</p>
+<p class="dim">Sign-in by SpacetimeAuth. Powered by SpacetimeDB.</p>
+<script type="module">
+// The sign-in of every game of this page (A125): OAuth's code flow with PKCE,
+// this page the redirect. The tokens go to localStorage, which the games read.
+const PROVIDERS = {"clanker":{"authorize":"https://auth.spacetimedb.com/oidc/auth","client":"client_0357RM5IWUVSW75AnmJSFB","issuer":"https://auth.spacetimedb.com/oidc","scope":"openid offline_access","token":"https://auth.spacetimedb.com/oidc/token"},"test":{"authorize":"http://127.0.0.1:8765/auth","client":"clanker-test","issuer":"http://127.0.0.1:8765","scope":"openid offline_access","token":"http://127.0.0.1:8765/token"}};
+const KEY = "clanker-account";
+const ASKED = "clanker-sign-in";
+const here = location.origin + location.pathname;
+const params = new URLSearchParams(location.search);
+const said = (text) => { document.getElementById("said").textContent = text; };
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes))
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const random = (count) => b64url(crypto.getRandomValues(new Uint8Array(count)));
+const claims = (jwt) =>
+  JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+// One frame or tab at a time writes the tokens, as the games refresh them.
+const locked = (work) => navigator.locks ? navigator.locks.request(KEY, work) : work();
+
+async function start() {
+  const which = params.get("issuer") === "test" ? "test" : "clanker";
+  const provider = PROVIDERS[which];
+  const verifier = random(32);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const state = random(16);
+  sessionStorage.setItem(ASKED, JSON.stringify({ which, verifier, state }));
+  const url = new URL(provider.authorize);
+  url.search = new URLSearchParams({
+    client_id: provider.client, redirect_uri: here, response_type: "code",
+    scope: provider.scope, code_challenge: b64url(new Uint8Array(digest)),
+    code_challenge_method: "S256", state, prompt: "consent",
+  });
+  location.replace(url);
+}
+
+async function finish() {
+  const asked = JSON.parse(sessionStorage.getItem(ASKED) || "null");
+  sessionStorage.removeItem(ASKED);
+  history.replaceState(null, "", here);
+  if (!asked || params.get("state") !== asked.state) {
+    return said("That sign-in was not this page's. Close this window and try again from the game.");
+  }
+  if (params.get("error")) {
+    return said("The sign-in did not finish. Close this window and try again from the game.");
+  }
+  const provider = PROVIDERS[asked.which];
+  const answer = await fetch(provider.token, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code", code: params.get("code"), redirect_uri: here,
+      client_id: provider.client, code_verifier: asked.verifier,
+    }),
+  });
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok || !body.id_token) {
+    return said("The sign-in service said no. Close this window and try again from the game.");
+  }
+  const found = claims(body.id_token);
+  if (found.iss !== provider.issuer || ![].concat(found.aud).includes(provider.client)) {
+    return said("The sign-in is for another app. Close this window and try again from the game.");
+  }
+  const held = {
+    id_token: body.id_token, refresh_token: body.refresh_token ?? null,
+    expires: found.exp, subject: found.sub,
+  };
+  await locked(async () => localStorage.setItem(KEY, JSON.stringify(held)));
+  said("Signed in. You can close this window and go back to the game.");
+  if (window.opener) window.close();
+}
+
+(params.has("code") || params.has("error") ? finish() : start())
+  .catch((error) => said("The sign-in failed: " + error));
+</script>
+</body>
+</html>
