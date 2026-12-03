@@ -10,6 +10,69 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
+export const Company = __t.object("Company", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  chair: __t.u8(),
+  kind: __t.u8(),
+  ready: __t.bool(),
+});
+export type Company = __Infer<typeof Company>;
+
+export const Game = __t.object("Game", {
+  id: __t.u64(),
+  name: __t.string(),
+  host: __t.identity(),
+  get phase() {
+    return Phase;
+  },
+  winTarget: __t.u8(),
+  turn: __t.u8(),
+  get step() {
+    return Step;
+  },
+  employsLeft: __t.u8(),
+  winner: __t.option(__t.u8()),
+  unemployed: __t.u32(),
+  created: __t.timestamp(),
+});
+export type Game = __Infer<typeof Game>;
+
+// The tagged union or sum type for the algebraic type `Job`.
+export const Job = __t.enum("Job", {
+  GetRichQuick: __t.unit(),
+  Plunder: __t.u64(),
+  get Negotiate() {
+    return Trade;
+  },
+  Rob: __t.u8(),
+  PlantAndWater: __t.unit(),
+  Loophole: __t.unit(),
+  LevelUp: __t.u64(),
+  Recruit: __t.unit(),
+  Demote: __t.u64(),
+  Complain: __t.unit(),
+  get Drive() {
+    return Route;
+  },
+});
+export type Job = __Infer<typeof Job>;
+
+export const Memo = __t.object("Memo", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  text: __t.string(),
+});
+export type Memo = __Infer<typeof Memo>;
+
+// The tagged union or sum type for the algebraic type `Phase`.
+export const Phase = __t.enum("Phase", {
+  Lobby: __t.unit(),
+  Playing: __t.unit(),
+  Over: __t.unit(),
+});
+export type Phase = __Infer<typeof Phase>;
+
 export const Player = __t.object("Player", {
   identity: __t.identity(),
   name: __t.option(__t.string()),
@@ -17,4 +80,60 @@ export const Player = __t.object("Player", {
   lastSeen: __t.timestamp(),
 });
 export type Player = __Infer<typeof Player>;
+
+export const Rep = __t.object("Rep", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  kind: __t.u8(),
+  guild: __t.u8(),
+  level: __t.u8(),
+});
+export type Rep = __Infer<typeof Rep>;
+
+export const Resume = __t.object("Resume", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  owner: __t.identity(),
+  chair: __t.u8(),
+  kind: __t.u8(),
+  fresh: __t.bool(),
+});
+export type Resume = __Infer<typeof Resume>;
+
+export const Route = __t.object("Route", {
+  from: __t.u8(),
+  to: __t.u8(),
+});
+export type Route = __Infer<typeof Route>;
+
+export const Seat = __t.object("Seat", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  identity: __t.identity(),
+  chair: __t.u8(),
+  kind: __t.option(__t.u8()),
+  resume: __t.u32(),
+});
+export type Seat = __Infer<typeof Seat>;
+
+// The tagged union or sum type for the algebraic type `Step`.
+export const Step = __t.enum("Step", {
+  Choose: __t.unit(),
+  Manage: __t.unit(),
+  Account: __t.unit(),
+});
+export type Step = __Infer<typeof Step>;
+
+export const Trade = __t.object("Trade", {
+  give: __t.u64(),
+  from: __t.u8(),
+});
+export type Trade = __Infer<typeof Trade>;
+
+export const Unemployed = __t.object("Unemployed", {
+  id: __t.u64(),
+  gameId: __t.u64(),
+  kind: __t.u8(),
+});
+export type Unemployed = __Infer<typeof Unemployed>;
 

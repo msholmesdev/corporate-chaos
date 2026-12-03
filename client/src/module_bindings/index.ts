@@ -34,17 +34,75 @@ import {
 } from "spacetimedb";
 
 // Import all reducer arg schemas
+import AccountReducer from "./account_reducer";
+import EmployReducer from "./employ_reducer";
+import EndTurnReducer from "./end_turn_reducer";
+import HireReducer from "./hire_reducer";
+import HostGameReducer from "./host_game_reducer";
+import JoinGameReducer from "./join_game_reducer";
+import LeaveGameReducer from "./leave_game_reducer";
+import ManageReducer from "./manage_reducer";
+import PickRepresentativesReducer from "./pick_representatives_reducer";
 import SetNameReducer from "./set_name_reducer";
+import SetWinTargetReducer from "./set_win_target_reducer";
+import StartGameReducer from "./start_game_reducer";
+import StopEmployingReducer from "./stop_employing_reducer";
+import WorkReducer from "./work_reducer";
 
 // Import all procedure arg schemas
 
 // Import all table schema definitions
+import CompanyRow from "./company_table";
+import GameRow from "./game_table";
+import MemoRow from "./memo_table";
+import MyResumeRow from "./my_resume_table";
 import PlayerRow from "./player_table";
+import RepRow from "./rep_table";
+import SeatRow from "./seat_table";
 
 /** Type-only namespace exports for generated type groups. */
 
 /** The schema information for all tables in this module. This is defined the same was as the tables would have been defined in the server. */
 const tablesSchema = __schema({
+  company: __table({
+    name: 'company',
+    indexes: [
+      { accessor: 'game_id', name: 'company_game_id_idx_btree', algorithm: 'btree', columns: [
+        'gameId',
+      ] },
+      { accessor: 'id', name: 'company_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'company_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, CompanyRow),
+  game: __table({
+    name: 'game',
+    indexes: [
+      { accessor: 'id', name: 'game_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'game_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, GameRow),
+  memo: __table({
+    name: 'memo',
+    indexes: [
+      { accessor: 'game_id', name: 'memo_game_id_idx_btree', algorithm: 'btree', columns: [
+        'gameId',
+      ] },
+      { accessor: 'id', name: 'memo_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'memo_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, MemoRow),
   player: __table({
     name: 'player',
     indexes: [
@@ -56,33 +114,121 @@ const tablesSchema = __schema({
       { name: 'player_identity_key', constraint: 'unique', columns: ['identity'] },
     ],
   }, PlayerRow),
+  rep: __table({
+    name: 'rep',
+    indexes: [
+      { accessor: 'game_id', name: 'rep_game_id_idx_btree', algorithm: 'btree', columns: [
+        'gameId',
+      ] },
+      { accessor: 'id', name: 'rep_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'rep_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, RepRow),
+  seat: __table({
+    name: 'seat',
+    indexes: [
+      { accessor: 'game_id', name: 'seat_game_id_idx_btree', algorithm: 'btree', columns: [
+        'gameId',
+      ] },
+      { accessor: 'id', name: 'seat_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'identity', name: 'seat_identity_idx_btree', algorithm: 'btree', columns: [
+        'identity',
+      ] },
+    ],
+    constraints: [
+      { name: 'seat_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'seat_identity_key', constraint: 'unique', columns: ['identity'] },
+    ],
+  }, SeatRow),
+  myResume: __table({
+    name: 'my_resume',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MyResumeRow),
 });
 
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
 const reducersSchema = __reducers(
+  __reducerSchema("account", AccountReducer),
+  __reducerSchema("employ", EmployReducer),
+  __reducerSchema("end_turn", EndTurnReducer),
+  __reducerSchema("hire", HireReducer),
+  __reducerSchema("host_game", HostGameReducer),
+  __reducerSchema("join_game", JoinGameReducer),
+  __reducerSchema("leave_game", LeaveGameReducer),
+  __reducerSchema("manage", ManageReducer),
+  __reducerSchema("pick_representatives", PickRepresentativesReducer),
   __reducerSchema("set_name", SetNameReducer),
+  __reducerSchema("set_win_target", SetWinTargetReducer),
+  __reducerSchema("start_game", StartGameReducer),
+  __reducerSchema("stop_employing", StopEmployingReducer),
+  __reducerSchema("work", WorkReducer),
 );
 
 /** The schema information for all procedures in this module. This is defined the same way as the procedures would have been defined in the server. */
 const proceduresSchema = __procedures(
 );
 
+type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "tables"> & {
+  tables: typeof tablesSchema.schemaType.tables & {
+    /** @deprecated Use `myResume` instead. This alias will be removed in the next major version. */
+    readonly "my_resume": Omit<typeof tablesSchema.schemaType.tables["myResume"], "accessorName"> & { readonly accessorName: "my_resume" };
+  };
+};
+
 /** The remote SpacetimeDB module schema, both runtime and type information. */
 const REMOTE_MODULE = {
   versionInfo: {
     cliVersion: "2.16.3" as const,
   },
-  tables: tablesSchema.schemaType.tables,
+  tables: tablesSchema.schemaType.tables as __SchemaWithTableAccessorAliases["tables"],
   reducers: reducersSchema.reducersType.reducers,
   ...proceduresSchema,
 } satisfies __RemoteModule<
-  typeof tablesSchema.schemaType,
+  __SchemaWithTableAccessorAliases,
   typeof reducersSchema.reducersType,
   typeof proceduresSchema
 >;
 
+const tableAccessorAliases = {
+  "my_resume": "myResume",
+} as const;
+
+function __withTableAccessorAliases<T extends object>(target: T, freeze = false): T {
+  const out = Object.create(Object.getPrototypeOf(target)) as T & Record<string, unknown>;
+  Object.defineProperties(out, Object.getOwnPropertyDescriptors(target));
+  for (const [deprecatedAccessor, targetAccessor] of Object.entries(tableAccessorAliases)) {
+    if (deprecatedAccessor in out) {
+      continue;
+    }
+    Object.defineProperty(out, deprecatedAccessor, {
+      enumerable: true,
+      configurable: false,
+      get: () => out[targetAccessor],
+    });
+  }
+  return freeze ? Object.freeze(out) : out;
+}
+
+export type DbView = __DbConnectionImpl<typeof REMOTE_MODULE>["db"];
+
+type __TablesBase = __QueryBuilder<typeof tablesSchema.schemaType>;
+export type Tables = __TablesBase & {
+  /** @deprecated Use `myResume` instead. This alias will be removed in the next major version. */
+  readonly "my_resume": __TablesBase["myResume"];
+};
+
 /** The tables available in this remote SpacetimeDB module. Each table reference doubles as a query builder. */
-export const tables: __QueryBuilder<typeof tablesSchema.schemaType> = __makeQueryBuilder(tablesSchema.schemaType);
+const tablesBase: __TablesBase = __makeQueryBuilder(tablesSchema.schemaType);
+export const tables: Tables = __withTableAccessorAliases(tablesBase, true) as Tables;
 
 /** The reducers available in this remote SpacetimeDB module. */
 export const reducers = __convertToAccessorMap(reducersSchema.reducersType.reducers);
@@ -109,6 +255,11 @@ export class DbConnectionBuilder extends __DbConnectionBuilder<DbConnection> {}
 
 /** The typed database connection to manage connections to the remote SpacetimeDB instance. This class has type information specific to the generated module. */
 export class DbConnection extends __DbConnectionImpl<typeof REMOTE_MODULE> {
+  constructor(config: __DbConnectionConfig<typeof REMOTE_MODULE>) {
+    super(config);
+    this.db = __withTableAccessorAliases(this.db);
+  }
+
   /** Creates a new {@link DbConnectionBuilder} to configure and connect to the remote SpacetimeDB instance. */
   static builder = (): DbConnectionBuilder => {
     return new DbConnectionBuilder(REMOTE_MODULE, (config: __DbConnectionConfig<typeof REMOTE_MODULE>) => new DbConnection(config));

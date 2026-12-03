@@ -6,7 +6,33 @@
 import { type Infer as __Infer } from "spacetimedb";
 
 // Import all reducer arg schemas
+import AccountReducer from "../account_reducer";
+import EmployReducer from "../employ_reducer";
+import EndTurnReducer from "../end_turn_reducer";
+import HireReducer from "../hire_reducer";
+import HostGameReducer from "../host_game_reducer";
+import JoinGameReducer from "../join_game_reducer";
+import LeaveGameReducer from "../leave_game_reducer";
+import ManageReducer from "../manage_reducer";
+import PickRepresentativesReducer from "../pick_representatives_reducer";
 import SetNameReducer from "../set_name_reducer";
+import SetWinTargetReducer from "../set_win_target_reducer";
+import StartGameReducer from "../start_game_reducer";
+import StopEmployingReducer from "../stop_employing_reducer";
+import WorkReducer from "../work_reducer";
 
+export type AccountParams = __Infer<typeof AccountReducer>;
+export type EmployParams = __Infer<typeof EmployReducer>;
+export type EndTurnParams = __Infer<typeof EndTurnReducer>;
+export type HireParams = __Infer<typeof HireReducer>;
+export type HostGameParams = __Infer<typeof HostGameReducer>;
+export type JoinGameParams = __Infer<typeof JoinGameReducer>;
+export type LeaveGameParams = __Infer<typeof LeaveGameReducer>;
+export type ManageParams = __Infer<typeof ManageReducer>;
+export type PickRepresentativesParams = __Infer<typeof PickRepresentativesReducer>;
 export type SetNameParams = __Infer<typeof SetNameReducer>;
+export type SetWinTargetParams = __Infer<typeof SetWinTargetReducer>;
+export type StartGameParams = __Infer<typeof StartGameReducer>;
+export type StopEmployingParams = __Infer<typeof StopEmployingReducer>;
+export type WorkParams = __Infer<typeof WorkReducer>;
 

@@ -1,0 +1,255 @@
+/* The table screen: a desktop window, 960×600 at the least, with nothing that scrolls the page. */
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  min-width: 960px;
+  min-height: 600px;
+  gap: 8px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.header {
+  grid-column: 1 / -1;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 8px;
+  min-height: 0;
+}
+
+.panel {
+  background: var(--mantine-color-dark-6);
+  border: 1px solid var(--mantine-color-dark-4);
+  border-radius: 8px;
+  padding: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.scroll {
+  overflow-y: auto;
+}
+
+/* The guild board: ten columns, each a stack from the leader down. */
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.guild {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 4px 2px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--mantine-color-dark-7);
+}
+
+.guildPick {
+  cursor: pointer;
+  border-color: var(--mantine-color-yellow-6);
+}
+
+.guildPick:hover,
+.guildPicked {
+  background: var(--mantine-color-dark-5);
+}
+
+.guildPicked {
+  border-color: var(--mantine-color-yellow-4);
+  box-shadow: 0 0 10px var(--mantine-color-yellow-8);
+}
+
+.guildName {
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* A stack squeezes by overlapping, never by shrinking: each slot gives way, its token doesn't. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 6px;
+  max-height: 42px;
+}
+
+.slot:last-child {
+  flex: 0 0 38px;
+}
+
+.token {
+  position: relative;
+  display: block;
+  width: 38px;
+  height: 38px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 3px solid var(--mantine-color-dark-3);
+  background-color: #03244d;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transition: transform 120ms;
+}
+
+.tokenPick {
+  cursor: pointer;
+}
+
+.tokenPick:hover {
+  transform: scale(1.18);
+  z-index: 30 !important;
+}
+
+.crown {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: 0;
+  filter: drop-shadow(0 1px 1px #000);
+}
+
+.under {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Employees: the cards of a company and of a resume. */
+
+.fan {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.fanSlot {
+  flex: 1 1 0;
+  min-width: 10px;
+}
+
+.fanSlot:last-child {
+  flex-shrink: 0;
+}
+
+.card {
+  position: relative;
+  display: block;
+  line-height: 0;
+  border-radius: 5px;
+  transition:
+    transform 120ms,
+    box-shadow 120ms;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border-radius: 5px;
+}
+
+.cardPick {
+  cursor: pointer;
+}
+
+.cardPick:hover {
+  transform: translateY(-8px);
+  z-index: 20;
+}
+
+.cardGlow {
+  box-shadow:
+    0 0 0 2px var(--mantine-color-yellow-5),
+    0 0 12px var(--mantine-color-yellow-7);
+}
+
+.cardDim img {
+  filter: grayscale(0.8) brightness(0.5);
+}
+
+.cardBadge {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  padding: 2px 5px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mantine-color-dark-9);
+  background: var(--mantine-color-yellow-5);
+  z-index: 1;
+}
+
+/* The bosses at the side. */
+
+.boss {
+  border: 1px solid var(--mantine-color-dark-4);
+  border-left-width: 4px;
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--mantine-color-dark-7);
+}
+
+.bossTurn {
+  background: var(--mantine-color-dark-5);
+}
+
+.bossPick {
+  cursor: pointer;
+  outline: 2px solid var(--mantine-color-yellow-6);
+}
+
+.bossPick:hover {
+  background: var(--mantine-color-dark-4);
+}
+
+.memo {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mantine-color-dark-1);
+}
+
+.memo:last-child {
+  color: var(--mantine-color-white);
+}

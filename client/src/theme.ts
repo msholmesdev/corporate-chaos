@@ -1,4 +1,5 @@
 // The Mantine theme. Colors on screen come from PALETTE's roles, never a raw Mantine color name in a component.
+// The chairs' colours, which follow a boss around the table, are in table/model.ts.
 
 import { createTheme } from "@mantine/core";
 
