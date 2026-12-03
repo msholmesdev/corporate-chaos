@@ -112,7 +112,7 @@ In `client/`:
 - **The account is the Clanker engine's, to the letter.** The file, its lock, the refresh and the sign-in follow
   `clanker-engine`'s `crates/net/src/account.rs`, `token.rs` and `page_account.rs`, which the launcher and every
   Clanker game use: a refresh token is good once, and two programs that refresh with it sign the player out of all.
-  Change them together, or not at all. A test sign-in on the desktop is kept in `Clanker	est`, never over the real.
+  Change them together, or not at all. A test sign-in on the desktop is kept in `Clanker\test`, never over the real.
 - **Only a signed-in player connects.** `client_connected` refuses any other, and the owner (the CLI's login) is let
   in and is no player. The issuer and client are constants, as in the engine's modules.
 - **The zip names are a contract** with the launcher and the page (`clanker-engine`, `crates/launcher` and
