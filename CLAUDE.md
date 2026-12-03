@@ -9,11 +9,11 @@ and invites to a table, through the Clanker hub.
 ## Status
 
 Playable since 2026-12-01: a lobby, the game from the first turn to a win, two to six bosses. Released as `v0.1` on
-2026-12-02: public at `msholmesdev/corporate-chaos`, its module on Maincloud as `corporate-chaos`, a line in the Clanker
-catalog, so it is on the games page and in the launcher, and a player signs in with their Clanker account and has the
-Clanker hub's friends and invites (the engine's decision A136). The art is the pictures of the ten cards from the two
-old prototypes (`C:\coding\react\guild-wars` and `guild-wars-2`); the card around each picture, and the card back, are
-drawn by the client (`table/EmployeeCard.tsx`). Nothing else of theirs is used.
+2026-12-02, and `v0.2` the same day: public at `msholmesdev/corporate-chaos`, its module on Maincloud as
+`corporate-chaos`, a line in the Clanker catalog, so it is on the games page and in the launcher, and a player signs in
+with their Clanker account and has the Clanker hub's friends and invites (the engine's decision A136). The art is the
+pictures of the ten cards from the two old prototypes (`C:\coding\react\guild-wars` and `guild-wars-2`); the card around
+each picture, and the card back, are drawn by the client (`table/EmployeeCard.tsx`). Nothing else of theirs is used.
 
 ## The game
 
@@ -135,10 +135,12 @@ In `client/`:
 
 ## Releasing
 
-Done once, for `v0.1` on 2026-12-02. Each new release is the owner's call:
+Done for `v0.1` and `v0.2`, both on 2026-12-02. Each new release is the owner's call:
 
 1. A module change that the old client can still use: `spacetime publish --server maincloud --module-path server
-   corporate-chaos`. Never `--delete-data` there: it deletes every player's tables and makes a new owner.
+   corporate-chaos`. Never `--delete-data` there: it deletes every player's tables and makes a new owner. A
+   change the old client can't use (a new column, as `v0.2`'s) needs `--break-clients`: everyone is disconnected,
+   and a player on the old build is broken until they update. Tag at once after it.
 2. A tag `vN`, pushed: `.github/workflows/ship.yml` builds Windows, Linux and the web and makes the release with
    `release.json`, which the launcher and the games page read. The page picks it up on its next build, daily or on a
    push to the catalog.
