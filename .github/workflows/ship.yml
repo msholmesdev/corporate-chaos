@@ -1,6 +1,7 @@
 # Builds the game for Windows, Linux and the browser, and on a tag v* attaches the
 # three zips to a GitHub release with release.json, the tag and each zip's SHA-256,
-# which the Clanker launcher and games page read. Run it by hand from the Actions
+# and NOTES.md, the game's release notes, which the Clanker launcher and games page
+# read. Run it by hand from the Actions
 # tab to get the zips as artifacts without a release.
 #
 # The zips are built by scripts/ship.ts, the same as `npm run ship` on a machine.
@@ -77,9 +78,29 @@ jobs:
       - name: release.json, the tag and the SHA-256 of each zip
         run: node scripts/ship.ts release --tag "$GITHUB_REF_NAME" --dir dist
 
+      # The game's release notes (A139 of Clanker Engine), which the launcher
+      # and the games page show: NOTES.md beside release.json, and this tag's
+      # notes as the release's text.
+      - name: NOTES.md, and this tag's notes as the release's text
+        run: |
+          if [ ! -f NOTES.md ]; then
+            echo "the game has no NOTES.md" >&2
+            exit 1
+          fi
+          cp NOTES.md dist/NOTES.md
+          awk -v tag="$GITHUB_REF_NAME" '
+            /^# / { on = ($2 == tag); next }
+            on { print }
+          ' NOTES.md > tag-notes.md
+          if ! grep -q '^- ' tag-notes.md; then
+            echo "NOTES.md has no notes of $GITHUB_REF_NAME: move the lines under Next to a heading of it before tagging" >&2
+            exit 1
+          fi
+          cat tag-notes.md
+
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/release.json
-          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/release.json dist/NOTES.md
+          --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file tag-notes.md

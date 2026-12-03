@@ -141,10 +141,14 @@ Done for `v0.1` and `v0.2`, both on 2026-12-02. Each new release is the owner's 
    corporate-chaos`. Never `--delete-data` there: it deletes every player's tables and makes a new owner. A
    change the old client can't use (a new column, as `v0.2`'s) needs `--break-clients`: everyone is disconnected,
    and a player on the old build is broken until they update. Tag at once after it.
-2. A tag `vN`, pushed: `.github/workflows/ship.yml` builds Windows, Linux and the web and makes the release with
-   `release.json`, which the launcher and the games page read. The page picks it up on its next build, daily or on a
+2. `NOTES.md`, what changed for the players, which the launcher and the games page show beside the game: move
+   the lines under `# Next` to a new heading `# vN · YYYY-MM-DD`, today in UTC, under the same sections, keep `# Next`
+   with its empty sections, and commit it. The release job fails on a tag with no notes of its own. A change a
+   player would notice adds its line under `# Next` in the commit that makes it, in the player's words.
+3. A tag `vN`, pushed: `.github/workflows/ship.yml` builds Windows, Linux and the web and makes the release with
+   `release.json` and `NOTES.md`, which the launcher and the games page read. The page picks it up on its next build, daily or on a
    push to the catalog.
-3. `package-lock.json` is made with no `node_modules` present, or npm leaves the other platforms' native packages
+4. `package-lock.json` is made with no `node_modules` present, or npm leaves the other platforms' native packages
    without an address (npm/cli#4828) and the Linux builds find no binding.
 
 ## Known gaps
