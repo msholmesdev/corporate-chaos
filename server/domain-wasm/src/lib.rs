@@ -35,7 +35,7 @@ pub fn kind_name(code: u8) -> Option<String> {
     Kind::from_code(code).map(|kind| kind.name().to_string())
 }
 
-/// "gold_digger": the kind's art is `art/KEY.png`.
+/// "gold_digger": the kind's picture is `art/KEY.png`.
 #[wasm_bindgen]
 pub fn kind_key(code: u8) -> Option<String> {
     Kind::from_code(code).map(|kind| kind.key().to_string())
@@ -45,6 +45,12 @@ pub fn kind_key(code: u8) -> Option<String> {
 #[wasm_bindgen]
 pub fn kind_ability(code: u8) -> Option<String> {
     Kind::from_code(code).map(|kind| kind.ability().to_string())
+}
+
+/// "Hire 2": the work in a few words, for a small card.
+#[wasm_bindgen]
+pub fn kind_brief(code: u8) -> Option<String> {
+    Kind::from_code(code).map(|kind| kind.brief().to_string())
 }
 
 /// What the kind's work does, as the card says it.

@@ -19,6 +19,7 @@ import SetNameReducer from "../set_name_reducer";
 import SetWinTargetReducer from "../set_win_target_reducer";
 import StartGameReducer from "../start_game_reducer";
 import StopEmployingReducer from "../stop_employing_reducer";
+import TrustReducer from "../trust_reducer";
 import WorkReducer from "../work_reducer";
 
 export type AccountParams = __Infer<typeof AccountReducer>;
@@ -34,5 +35,6 @@ export type SetNameParams = __Infer<typeof SetNameReducer>;
 export type SetWinTargetParams = __Infer<typeof SetWinTargetReducer>;
 export type StartGameParams = __Infer<typeof StartGameReducer>;
 export type StopEmployingParams = __Infer<typeof StopEmployingReducer>;
+export type TrustParams = __Infer<typeof TrustReducer>;
 export type WorkParams = __Infer<typeof WorkReducer>;
 

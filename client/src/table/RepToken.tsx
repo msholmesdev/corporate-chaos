@@ -1,27 +1,10 @@
-// A representative: the picture off its kind's card, cropped square, in the colour of the boss it answers to.
+// A representative: its kind's picture, square, framed in the colour of the boss it answers to.
 
-import { Tooltip } from "@mantine/core";
+import { Stack, Text, Tooltip } from "@mantine/core";
 import { IconCrown } from "@tabler/icons-react";
-import type { CSSProperties } from "react";
-import { cardArt } from "../art/art.ts";
+import { kindColor, picture } from "../art/art.ts";
 import type { Kind } from "../domain/domain.ts";
 import classes from "./table.module.css";
-
-// The card is 480×640 and its picture is the 380×350 from (50, 50). Scaled so the picture's width fills the
-// token's inside, the rest falls outside it.
-const CARD_WIDTH = 480;
-const CARD_HEIGHT = 640;
-const PICTURE = { x: 50, y: 50, width: 380 };
-
-/** The background that shows a kind's picture in a square of `inside` pixels. */
-export function picture(key: string, inside: number): CSSProperties {
-  const scale = inside / PICTURE.width;
-  return {
-    backgroundImage: `url("${cardArt(key)}")`,
-    backgroundSize: `${CARD_WIDTH * scale}px ${CARD_HEIGHT * scale}px`,
-    backgroundPosition: `${-PICTURE.x * scale}px ${-PICTURE.y * scale}px`,
-  };
-}
 
 export interface RepTokenProps {
   kind: Kind;
@@ -29,21 +12,44 @@ export interface RepTokenProps {
   owner?: { name: string; color: string } | undefined;
   /** It leads its guild. */
   crowned?: boolean;
+  /** Where it stands, for the tooltip: "Leads the Pirate guild". */
+  place?: string | undefined;
+  /** What a click does now. */
+  hint?: string | undefined;
   size?: number;
   onClick?: (() => void) | undefined;
 }
 
-export function RepToken({ kind, owner, crowned, size = 38, onClick }: RepTokenProps) {
+export function RepToken({ kind, owner, crowned, place, hint, size = 44, onClick }: RepTokenProps) {
   const label = owner ? `${kind.name}: ${owner.name}'s representative` : `${kind.name}: nobody's representative`;
+  const tip = (
+    <Stack gap={2} maw={240}>
+      <Text size="sm" fw={800}>
+        <Text span inherit c={kindColor(kind.key)}>
+          {kind.name}
+        </Text>{" "}
+        representative
+      </Text>
+      <Text size="xs" c={owner?.color ?? "dimmed"} fw={700}>
+        {owner ? `${owner.name}'s` : "Nobody's: no boss picked this kind"}
+      </Text>
+      {place && <Text size="xs">{place}</Text>}
+      {hint && (
+        <Text size="xs" fw={700} c="yellow.4">
+          {hint}
+        </Text>
+      )}
+    </Stack>
+  );
   return (
-    <Tooltip label={label} openDelay={350} withArrow>
+    <Tooltip label={tip} openDelay={250} withArrow multiline>
       <span
-        className={`${classes.token} ${onClick ? classes.tokenPick : ""}`}
+        className={[classes.token, onClick && classes.tokenPick, owner && classes.tokenOwned].filter(Boolean).join(" ")}
         style={{
-          ...picture(kind.key, size - 6),
+          ...picture(kind.key, size - 6, size - 6),
           width: size,
           height: size,
-          ...(owner ? { borderColor: owner.color } : {}),
+          ...(owner ? { borderColor: owner.color, color: owner.color } : {}),
         }}
         role={onClick ? "button" : undefined}
         aria-label={label}
@@ -51,7 +57,7 @@ export function RepToken({ kind, owner, crowned, size = 38, onClick }: RepTokenP
       >
         {crowned && (
           <span className={classes.crown}>
-            <IconCrown size={14} color={owner?.color ?? "var(--mantine-color-dark-1)"} fill="currentColor" />
+            <IconCrown size={16} color={owner?.color ?? "var(--mantine-color-dark-1)"} fill="currentColor" />
           </span>
         )}
       </span>

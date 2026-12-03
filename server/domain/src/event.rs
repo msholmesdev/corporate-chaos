@@ -9,7 +9,7 @@ pub enum Event {
     Hr { seat: Seat, hired: u8 },
     Accounting { seat: Seat },
     Employed { seat: Seat, kind: Kind },
-    /// An Intern worked `kind` from the resume. What it did is the next event.
+    /// An Intern worked `kind`, new to the company. What it did is the next event.
     Coffee { seat: Seat, kind: Kind },
     GotRich { seat: Seat, hired: u8 },
     Plundered { seat: Seat, from: Seat, kind: Kind },
@@ -41,9 +41,7 @@ pub fn describe(event: &Event, names: &[&str]) -> String {
         Event::Hr { seat, hired } => format!("{} goes to H.R. and hires {hired}.", n(seat)),
         Event::Accounting { seat } => format!("{} goes to Accounting.", n(seat)),
         Event::Employed { seat, kind } => format!("{} employs {}.", n(seat), a(*kind)),
-        Event::Coffee { seat, kind } => {
-            format!("{}'s Intern brings coffee to {} in the resume.", n(seat), a(*kind))
-        }
+        Event::Coffee { seat, kind } => format!("{}'s Intern brings coffee to the new {}.", n(seat), kind.name()),
         Event::GotRich { seat, hired } => format!("{}'s Gold Digger gets rich quick: {hired} hired.", n(seat)),
         Event::Plundered { seat, from, kind } => {
             format!("{}'s Pirate plunders {} from {}.", n(seat), a(*kind), n(from))

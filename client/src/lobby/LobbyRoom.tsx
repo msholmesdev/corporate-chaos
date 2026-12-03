@@ -129,12 +129,19 @@ export function LobbyRoom({
                   <Stack key={of.code} gap={4} align="center">
                     <EmployeeCard
                       kind={of}
-                      width={92}
+                      width={100}
                       glow={taker?.me === true}
                       dim={taken}
+                      hint={
+                        taken
+                          ? `${taker.name} picked these.`
+                          : taker
+                            ? "Your pick: its two representatives are yours."
+                            : "Click to pick: its two representatives become yours."
+                      }
                       onClick={taken ? undefined : () => void intents.pickRepresentatives(of.code)}
                     />
-                    <Text size="xs" c={taker ? taker.color : "dimmed"} truncate maw={92}>
+                    <Text size="xs" c={taker ? taker.color : "dimmed"} truncate maw={100}>
                       {taker ? taker.name : "Free"}
                     </Text>
                   </Stack>

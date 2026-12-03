@@ -20,7 +20,7 @@ pub enum Intent {
     Employ(CardId),
     /// Employ nobody more.
     StopEmploying,
-    /// Work `worker`. With `intern`, that Intern of the company works `worker` from the resume.
+    /// Work `worker`. With `intern`, that Intern works `worker`, new to the company this turn.
     Work { worker: CardId, intern: Option<CardId>, action: Action },
     /// Leave Management.
     EndTurn,
@@ -122,7 +122,7 @@ impl Game {
         }
         card.place = Place::Company(seat);
         card.ready = false;
-        card.fresh = false;
+        card.fresh = true;
         events.push(Event::Employed { seat, kind: card.kind });
         self.owe(self.employs_left - 1);
         self.after_employing();

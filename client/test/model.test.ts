@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { bosses, chairColor, guilds, piles, sorted } from "../src/table/model.ts";
+import { bosses, chairColor, guilds, piles, place, sorted } from "../src/table/model.ts";
 
 const players = new Map([
   ["aa", { name: "Pat", online: true }],
@@ -10,10 +10,10 @@ const seats = [
   { id: "aa", chair: 0, kind: 1, resume: 0 },
 ];
 const company = [
-  { id: 12n, chair: 0, kind: 5, ready: true },
-  { id: 10n, chair: 0, kind: 2, ready: false },
-  { id: 11n, chair: 1, kind: 5, ready: false },
-  { id: 9n, chair: 0, kind: 5, ready: false },
+  { id: 12n, chair: 0, kind: 5, ready: true, fresh: false },
+  { id: 10n, chair: 0, kind: 2, ready: false, fresh: false },
+  { id: 11n, chair: 1, kind: 5, ready: false, fresh: false },
+  { id: 9n, chair: 0, kind: 5, ready: false, fresh: false },
 ];
 
 test("bosses come by chair, each with their company in a steady order", () => {
@@ -51,4 +51,12 @@ test("a guild lists its leader first and names the boss it answers to", () => {
   // Led by a kind no boss picked: nobody's.
   expect(board[7]?.leader).toBeUndefined();
   expect(board[0]).toMatchObject({ reps: [], leader: undefined, under: 0 });
+});
+
+test("a representative's place is said from the top of its guild", () => {
+  expect(place(0, 3, "Pirate")).toBe("Leads the Pirate guild");
+  expect(place(1, 3, "Pirate")).toBe("2nd from the top of the Pirate guild");
+  expect(place(2, 3, "Pirate")).toBe("At the bottom of the Pirate guild");
+  expect(place(10, 13, "Pirate")).toBe("11th from the top of the Pirate guild");
+  expect(place(2, 13, "Pirate")).toBe("3rd from the top of the Pirate guild");
 });

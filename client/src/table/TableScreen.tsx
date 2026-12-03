@@ -1,8 +1,8 @@
 // A game on the table: the board, the bosses, the log and your desk. It reads the game's rows, keeps what
 // you are pointing at (selection.ts), and sends intents. What a click does is the module's to decide.
 
-import { Badge, Button, Group, Popover, Stack, Text, Title } from "@mantine/core";
-import { IconBuildingSkyscraper, IconDoorExit, IconTrophy, IconUsers } from "@tabler/icons-react";
+import { Badge, Button, Group, Popover, Stack, Text, Title, Tooltip } from "@mantine/core";
+import { IconBuildingSkyscraper, IconDoorExit, IconTrophy } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTable } from "spacetimedb/react";
 import { kind, kinds } from "../domain/domain.ts";
@@ -12,6 +12,7 @@ import type { Intents } from "../net/useIntents.ts";
 import { PALETTE } from "../theme.ts";
 import { BossList } from "./BossList.tsx";
 import { Desk, type DeskCard } from "./Desk.tsx";
+import { Pile } from "./EmployeeCard.tsx";
 import { GuildBoard } from "./GuildBoard.tsx";
 import { MemoLog } from "./MemoLog.tsx";
 import { bosses as seatBosses, guilds as boardGuilds, sorted, type SeatRow } from "./model.ts";
@@ -23,6 +24,7 @@ import {
   clickBoss,
   clickCompany,
   clickGuild,
+  clickNewcomer,
   clickRep,
   clickResume,
   prompt,
@@ -78,25 +80,40 @@ export function TableScreen({ game, seats, players, me, intents, reconnecting }:
   const myCompany: DeskCard[] = (mine?.company ?? []).map((card) => {
     const held = card.id === inHand || card.id === serving;
     const free = managing && card.ready && selection.stage === "idle";
+    const coffee = selection.stage === "coffee" && card.fresh;
+    const dim = myTurn && game.step.tag === "Manage" && !card.ready && !held && !coffee;
     return {
       id: card.id,
       kind: card.kind,
-      glow: free || held,
-      dim: myTurn && game.step.tag === "Manage" && !card.ready && !held,
-      badge: undefined,
+      glow: free || held || coffee,
+      dim,
+      badge: card.fresh ? "new" : undefined,
+      hint: free
+        ? `Click to put them to work: ${kind(card.kind).ability}.`
+        : held
+          ? "Click to put them back."
+          : coffee
+            ? "Click to bring them coffee: they work now."
+            : dim
+              ? card.fresh
+                ? "Joined this turn: works at your next Management, or now with an Intern's coffee."
+                : "Worked this turn: works at your next Management."
+              : undefined,
       onClick: free
         ? () => settle(begin(kind(card.kind).key, { worker: card.id, intern: undefined }))
         : held
           ? () => setSelection(IDLE)
-          : undefined,
+          : coffee
+            ? () => settle(clickNewcomer(selection, { id: card.id, key: kind(card.kind).key, fresh: card.fresh }))
+            : undefined,
     };
   });
 
   const myResume: DeskCard[] = resume.map((card) => {
     const pick = employing
       ? () => void intents.employ(card.id)
-      : selection.stage === "give" || (selection.stage === "coffee" && card.fresh)
-        ? () => settle(clickResume(selection, { id: card.id, key: kind(card.kind).key, fresh: card.fresh }))
+      : selection.stage === "give"
+        ? () => settle(clickResume(selection, card.id))
         : undefined;
     return {
       id: card.id,
@@ -104,6 +121,13 @@ export function TableScreen({ game, seats, players, me, intents, reconnecting }:
       glow: pick !== undefined || card.id === inHand,
       dim: false,
       badge: card.fresh ? "new" : undefined,
+      hint: employing
+        ? "Click to employ them into your company."
+        : selection.stage === "give"
+          ? "Click to give them away in the trade."
+          : card.fresh
+            ? "New to your resume this turn."
+            : undefined,
       onClick: pick,
     };
   });
@@ -148,14 +172,28 @@ export function TableScreen({ game, seats, players, me, intents, reconnecting }:
           {reconnecting && <Badge color={PALETTE.problem}>Reconnecting…</Badge>}
         </Group>
         <Group gap="lg" wrap="nowrap">
-          <Group gap={4} wrap="nowrap">
-            <IconUsers size={16} />
-            <Text size="sm">{game.unemployed} unemployed</Text>
-          </Group>
-          <Group gap={4} wrap="nowrap">
-            <IconTrophy size={16} />
-            <Text size="sm">Lead a guild with {game.winTarget} under you</Text>
-          </Group>
+          <Tooltip
+            label="The unemployed: the deck, face down. H.R. and some works hire from it into a resume."
+            withArrow
+            multiline
+            maw={260}
+          >
+            <Group gap={6} wrap="nowrap" style={{ cursor: "help" }}>
+              <Pile count={game.unemployed} width={14} />
+              <Text size="sm">unemployed</Text>
+            </Group>
+          </Tooltip>
+          <Tooltip
+            label={`You win when one of your representatives leads a guild, at its top, with ${game.winTarget} representatives under it.`}
+            withArrow
+            multiline
+            maw={280}
+          >
+            <Group gap={4} wrap="nowrap" style={{ cursor: "help" }}>
+              <IconTrophy size={16} />
+              <Text size="sm">Lead a guild with {game.winTarget} under you</Text>
+            </Group>
+          </Tooltip>
           <LeaveButton playing={playing} onLeave={() => void intents.leaveGame()} />
         </Group>
       </Group>
@@ -165,10 +203,23 @@ export function TableScreen({ game, seats, players, me, intents, reconnecting }:
           guilds={guilds}
           bosses={bosses}
           winTarget={game.winTarget}
-          onRep={selection.stage === "rep" ? (rep) => settle(clickRep(selection, rep)) : undefined}
+          onRep={
+            selection.stage === "rep"
+              ? {
+                  hint: `Click to move it ${selection.direction} 1.`,
+                  pick: (rep) => settle(clickRep(selection, rep)),
+                }
+              : undefined
+          }
           onGuild={
             selection.stage === "from" || selection.stage === "to"
-              ? (guild) => settle(clickGuild(selection, guild))
+              ? {
+                  hint:
+                    selection.stage === "from"
+                      ? "click to pick up its lowest representative."
+                      : "click to set them down at the bottom. The first guild again takes it back.",
+                  pick: (guild) => settle(clickGuild(selection, guild)),
+                }
               : undefined
           }
           picked={selection.stage === "to" ? selection.from : undefined}
@@ -189,8 +240,25 @@ export function TableScreen({ game, seats, players, me, intents, reconnecting }:
           <BossList
             bosses={bosses}
             turn={playing ? game.turn : undefined}
-            onBoss={selection.stage === "boss" ? (chair) => settle(clickBoss(selection, chair)) : undefined}
-            onEmployee={selection.stage === "plunder" ? (card) => settle(clickCompany(selection, card)) : undefined}
+            onBoss={
+              selection.stage === "boss"
+                ? {
+                    hint:
+                      selection.give === undefined
+                        ? "Click to rob this boss: 1 at random from their resume."
+                        : "Click to trade with this boss: yours for 2 at random from their resume.",
+                    pick: (chair) => settle(clickBoss(selection, chair)),
+                  }
+                : undefined
+            }
+            onEmployee={
+              selection.stage === "plunder"
+                ? {
+                    hint: "Click to steal them into your resume.",
+                    pick: (card) => settle(clickCompany(selection, card)),
+                  }
+                : undefined
+            }
           />
         </div>
         <MemoLog memos={log} />

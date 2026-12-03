@@ -67,7 +67,7 @@ pub fn stop_employing(ctx: &ReducerContext) -> Result<(), String> {
     play(ctx, Intent::StopEmploying)
 }
 
-/// Works `worker`. With `intern`, that Intern of your company works `worker` from your resume.
+/// Works `worker`. With `intern`, that Intern of your company works `worker`, new to it this turn.
 #[reducer]
 pub fn work(ctx: &ReducerContext, worker: u64, intern: Option<u64>, work: Job) -> Result<(), String> {
     play(ctx, Intent::Work { worker, intern, action: work.into() })

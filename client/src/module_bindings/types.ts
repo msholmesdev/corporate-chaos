@@ -16,6 +16,7 @@ export const Company = __t.object("Company", {
   chair: __t.u8(),
   kind: __t.u8(),
   ready: __t.bool(),
+  fresh: __t.bool(),
 });
 export type Company = __Infer<typeof Company>;
 
@@ -64,6 +65,12 @@ export const Memo = __t.object("Memo", {
   text: __t.string(),
 });
 export type Memo = __Infer<typeof Memo>;
+
+export const Owner = __t.object("Owner", {
+  id: __t.u8(),
+  identity: __t.identity(),
+});
+export type Owner = __Infer<typeof Owner>;
 
 // The tagged union or sum type for the algebraic type `Phase`.
 export const Phase = __t.enum("Phase", {
@@ -129,6 +136,13 @@ export const Trade = __t.object("Trade", {
   from: __t.u8(),
 });
 export type Trade = __Infer<typeof Trade>;
+
+export const Trusted = __t.object("Trusted", {
+  id: __t.u64(),
+  issuer: __t.string(),
+  audience: __t.string(),
+});
+export type Trusted = __Infer<typeof Trusted>;
 
 export const Unemployed = __t.object("Unemployed", {
   id: __t.u64(),

@@ -7,6 +7,7 @@ import {
   clickBoss,
   clickCompany,
   clickGuild,
+  clickNewcomer,
   clickRep,
   clickResume,
   prompt,
@@ -57,7 +58,7 @@ test("a pirate wants an employee of another company", () => {
 
 test("a politician wants a gift, then a boss", () => {
   const give = next(begin("politician", who));
-  const boss = next(clickResume(give, { id: 20n, key: "karen", fresh: false }));
+  const boss = next(clickResume(give, 20n));
   expect(prompt(boss)).toContain("trade with");
   expect(clickBoss(boss, 2)).toEqual({ send: { ...who, work: { tag: "Negotiate", value: { give: 20n, from: 2 } } } });
 });
@@ -68,21 +69,23 @@ test("a thief wants a boss", () => {
   expect(clickBoss(boss, 1)).toEqual({ send: { ...who, work: { tag: "Rob", value: 1 } } });
 });
 
-test("an intern serves someone new in the resume, who then asks their own questions", () => {
+test("an intern serves someone new to the company, who then asks their own questions", () => {
   const coffee = next(begin("intern", who));
   expect(coffee).toEqual({ stage: "coffee", intern: 7n });
+  expect(prompt(coffee)).toContain("joined your company");
   const old = { id: 30n, key: "gold_digger", fresh: false };
-  expect(clickResume(coffee, old)).toEqual({ next: coffee });
-  expect(clickResume(coffee, { ...old, fresh: true })).toEqual({
+  expect(clickNewcomer(coffee, old)).toEqual({ next: coffee });
+  expect(clickResume(coffee, 30n)).toEqual({ next: coffee });
+  expect(clickNewcomer(coffee, { ...old, fresh: true })).toEqual({
     send: { worker: 30n, intern: 7n, work: { tag: "GetRichQuick" } },
   });
-  const from = next(clickResume(coffee, { id: 31n, key: "taxi", fresh: true }));
+  const from = next(clickNewcomer(coffee, { id: 31n, key: "taxi", fresh: true }));
   expect(from).toEqual({ stage: "from", worker: 31n, intern: 7n });
   expect(clickGuild(next(clickGuild(from, 0)), 1)).toEqual({
     send: { worker: 31n, intern: 7n, work: { tag: "Drive", value: { from: 0, to: 1 } } },
   });
   // The rules refuse an Intern serving an Intern, so pointing at one ends the pointing.
-  expect(clickResume(coffee, { id: 32n, key: "intern", fresh: true })).toEqual({ next: IDLE });
+  expect(clickNewcomer(coffee, { id: 32n, key: "intern", fresh: true })).toEqual({ next: IDLE });
 });
 
 test("a click that isn't being asked for changes nothing", () => {

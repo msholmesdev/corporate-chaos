@@ -47,6 +47,7 @@ import SetNameReducer from "./set_name_reducer";
 import SetWinTargetReducer from "./set_win_target_reducer";
 import StartGameReducer from "./start_game_reducer";
 import StopEmployingReducer from "./stop_employing_reducer";
+import TrustReducer from "./trust_reducer";
 import WorkReducer from "./work_reducer";
 
 // Import all procedure arg schemas
@@ -170,6 +171,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_win_target", SetWinTargetReducer),
   __reducerSchema("start_game", StartGameReducer),
   __reducerSchema("stop_employing", StopEmployingReducer),
+  __reducerSchema("trust", TrustReducer),
   __reducerSchema("work", WorkReducer),
 );
 

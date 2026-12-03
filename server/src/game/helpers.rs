@@ -63,7 +63,7 @@ pub fn load(ctx: &ReducerContext, row: &Game, seats: &[Seat]) -> Result<rules::G
     }
     for card in ctx.db.company().game_id().filter(row.id) {
         let place = Place::Company(card.chair);
-        cards.push(Card { id: card.id, kind: kind(card.kind)?, place, ready: card.ready, fresh: false });
+        cards.push(Card { id: card.id, kind: kind(card.kind)?, place, ready: card.ready, fresh: card.fresh });
     }
     // One order whatever table a card is in, so a roll means the same card on every load.
     cards.sort_by_key(|card| card.id);
@@ -109,7 +109,7 @@ pub fn store(ctx: &ReducerContext, row: Game, seats: &[Seat], before: &rules::Ga
                 ctx.db.resume().insert(Resume { id, game_id, owner, chair, kind, fresh: new.fresh });
             }
             Place::Company(chair) => {
-                ctx.db.company().insert(Company { id, game_id, chair, kind, ready: new.ready });
+                ctx.db.company().insert(Company { id, game_id, chair, kind, ready: new.ready, fresh: new.fresh });
             }
         }
     }

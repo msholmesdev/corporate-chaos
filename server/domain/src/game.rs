@@ -27,7 +27,7 @@ pub struct Card {
     pub place: Place,
     /// In a company: may still work this turn. Set by Management, cleared by working.
     pub ready: bool,
-    /// In a resume: added this turn, so an Intern may work it. Cleared once it has.
+    /// Came to where it is this turn. In a company, an Intern may work it: cleared once one has.
     pub fresh: bool,
 }
 

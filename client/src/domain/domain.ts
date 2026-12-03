@@ -29,6 +29,8 @@ export interface Kind {
   ability: string;
   /** What its work does, as the card says it. */
   text: string;
+  /** "Hire 2": the work in a few words, for the face of a card. */
+  brief: string;
   /** Whether a Pirate may take one from a company. */
   plunderable: boolean;
 }
@@ -43,6 +45,7 @@ export function kinds(): readonly Kind[] {
     key: wasm.kind_key(code) ?? "",
     ability: wasm.kind_ability(code) ?? "",
     text: wasm.kind_text(code) ?? "",
+    brief: wasm.kind_brief(code) ?? "",
     plunderable: wasm.plunderable(code),
   }));
   return allKinds;

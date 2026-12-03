@@ -23,6 +23,7 @@ test("the kinds come from the module's rules", () => {
   expect(kinds()).toHaveLength(10);
   expect(kind(1)).toMatchObject({ name: "Pirate", key: "pirate", ability: "Plunder", plunderable: false });
   expect(kind(8)).toMatchObject({ name: "Taxi Driver", key: "taxi", plunderable: true });
+  expect(kind(0).brief).toBe("Hire 2");
   expect(() => kind(10)).toThrow();
 });
 

@@ -1,6 +1,6 @@
 // The strip between the board and your desk: whose turn it is, and what yours asks of you right now.
 
-import { Button, Group, Text } from "@mantine/core";
+import { Button, Group, Text, Tooltip } from "@mantine/core";
 import { IconBriefcase, IconCalculator, IconUserPlus } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { limits } from "../domain/domain.ts";
@@ -43,24 +43,34 @@ export function TurnBar({ state, intents, onCancel, onBoard, onOther, onLeave }:
       text = "Your turn: pick a department.";
       actions = (
         <>
-          <Button leftSection={<IconBriefcase size={16} />} onClick={() => void intents.manage()}>
-            Management
-          </Button>
-          <Button leftSection={<IconUserPlus size={16} />} onClick={() => void intents.hire()}>
-            H.R.: hire {hrHires}
-          </Button>
-          <Button leftSection={<IconCalculator size={16} />} onClick={() => void intents.account()}>
-            Accounting: employ {accountingEmploys}
-          </Button>
+          <Tip label="Every employee in your company may work once, in any order, until you end the turn.">
+            <Button leftSection={<IconBriefcase size={16} />} onClick={() => void intents.manage()}>
+              Management
+            </Button>
+          </Tip>
+          <Tip label={`Hire ${hrHires} from the unemployed into your resume.`}>
+            <Button leftSection={<IconUserPlus size={16} />} onClick={() => void intents.hire()}>
+              H.R.: hire {hrHires}
+            </Button>
+          </Tip>
+          <Tip
+            label={`Employ up to ${accountingEmploys} from your resume into your company. They work from your next Management.`}
+          >
+            <Button leftSection={<IconCalculator size={16} />} onClick={() => void intents.account()}>
+              Accounting: employ {accountingEmploys}
+            </Button>
+          </Tip>
         </>
       );
       break;
     case "employ":
       text = `Employ ${state.left === 1 ? "1 employee" : `up to ${state.left} employees`}: pick from your resume.`;
       actions = (
-        <Button variant="default" onClick={() => void intents.stopEmploying()}>
-          Employ nobody more
-        </Button>
+        <Tip label="Keep the rest of your resume: the employing ends here.">
+          <Button variant="default" onClick={() => void intents.stopEmploying()}>
+            Employ nobody more
+          </Button>
+        </Tip>
       );
       break;
     case "manage":
@@ -69,9 +79,11 @@ export function TurnBar({ state, intents, onCancel, onBoard, onOther, onLeave }:
           ? "Everyone has worked. End your turn."
           : `Management: click an employee in your company to put them to work. ${state.ready} ready.`;
       actions = (
-        <Button variant={state.ready === 0 ? "filled" : "default"} onClick={() => void intents.endTurn()}>
-          End turn
-        </Button>
+        <Tip label="The next boss takes their turn. Whoever hasn't worked waits for your next Management.">
+          <Button variant={state.ready === 0 ? "filled" : "default"} onClick={() => void intents.endTurn()}>
+            End turn
+          </Button>
+        </Tip>
       );
       break;
     case "pointing":
@@ -84,9 +96,11 @@ export function TurnBar({ state, intents, onCancel, onBoard, onOther, onLeave }:
               <Button onClick={onOther}>{state.either.other}</Button>
             </>
           )}
-          <Button variant="default" onClick={onCancel}>
-            Cancel
-          </Button>
+          <Tip label="Put the employee back: they haven't worked yet.">
+            <Button variant="default" onClick={onCancel}>
+              Cancel
+            </Button>
+          </Tip>
         </>
       );
       break;
@@ -100,5 +114,13 @@ export function TurnBar({ state, intents, onCancel, onBoard, onOther, onLeave }:
         {actions}
       </Group>
     </Group>
+  );
+}
+
+function Tip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tooltip label={label} withArrow multiline maw={260} openDelay={300}>
+      {children}
+    </Tooltip>
   );
 }

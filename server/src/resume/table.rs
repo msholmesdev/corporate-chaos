@@ -12,7 +12,7 @@ pub struct Resume {
     pub owner: Identity,
     pub chair: u8,
     pub kind: u8,
-    /// Added this turn, so an Intern may work it.
+    /// Added this turn.
     pub fresh: bool,
 }
 

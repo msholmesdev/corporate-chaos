@@ -96,7 +96,7 @@ impl Game {
         Ok(card.kind)
     }
 
-    /// Spends a ready Intern on an employee new to the resume, and gives that one's kind.
+    /// Spends a ready Intern on an employee new to the company, and gives that one's kind.
     fn bring_coffee(&mut self, intern: CardId, worker: CardId, events: &mut Vec<Event>) -> Result<Kind, Refusal> {
         let seat = self.turn;
         let card = self.card_mut(intern)?;
@@ -112,8 +112,8 @@ impl Game {
         card.ready = false;
 
         let card = self.card_mut(worker)?;
-        if card.place != Place::Resume(seat) {
-            return Err(Refusal::NotInYourResume);
+        if card.place != Place::Company(seat) {
+            return Err(Refusal::NotInYourCompany);
         }
         if !card.fresh {
             return Err(Refusal::NotNew);
@@ -181,7 +181,7 @@ impl Game {
                 let card = &mut self.cards[index];
                 card.place = Place::Company(seat);
                 card.ready = false;
-                card.fresh = false;
+                card.fresh = true;
                 events.push(Event::Robbed { seat, from, kind: card.kind });
             }
             Action::PlantAndWater => {
@@ -350,7 +350,7 @@ mod tests {
             Ok(vec![Event::Robbed { seat: 0, from: 1, kind: Kind::Lawyer }])
         );
         let card = game.card(loot).unwrap();
-        assert_eq!((card.place, card.ready), (Place::Company(0), false));
+        assert_eq!((card.place, card.ready, card.fresh), (Place::Company(0), false, true));
     }
 
     #[test]
@@ -428,38 +428,37 @@ mod tests {
     }
 
     #[test]
-    fn an_intern_works_someone_new_in_the_resume() {
+    fn an_intern_works_someone_new_to_the_company() {
         let (mut game, intern) = managing(Kind::Intern);
-        let digger = give(&mut game, Kind::GoldDigger, Place::Company(0));
-        game.card_mut(digger).unwrap().ready = true;
-        let old = give(&mut game, Kind::GoldDigger, Place::Resume(0));
+        let lawyer = give(&mut game, Kind::Lawyer, Place::Company(0));
+        game.card_mut(lawyer).unwrap().ready = true;
+        let new = give(&mut game, Kind::GoldDigger, Place::Resume(0));
         let coffee = |game: &mut Game, intern, worker| {
             game.play(0, Intent::Work { worker, intern: Some(intern), action: Action::GetRichQuick }, &mut first)
         };
         assert_eq!(work(&mut game, intern, Action::GetRichQuick), Err(Refusal::CoffeeForWhom));
-        assert_eq!(coffee(&mut game, intern, old), Err(Refusal::NotNew));
-        assert_eq!(coffee(&mut game, digger, old), Err(Refusal::NotAnIntern));
-        assert_eq!(coffee(&mut game, intern, digger), Err(Refusal::NotInYourResume));
+        assert_eq!(coffee(&mut game, intern, new), Err(Refusal::NotInYourCompany));
+        assert_eq!(coffee(&mut game, intern, lawyer), Err(Refusal::NotNew));
+        assert_eq!(coffee(&mut game, lawyer, new), Err(Refusal::NotAnIntern));
 
-        // The first unemployed is a Gold Digger (the fixture's deck order), so the hire brings two.
-        work(&mut game, digger, Action::GetRichQuick).unwrap();
-        let new = game.cards.iter().find(|card| card.fresh).unwrap().id;
-        assert_eq!(game.card(new).unwrap().kind, Kind::GoldDigger);
+        work(&mut game, lawyer, Action::Loophole).unwrap();
+        game.play(0, Intent::Employ(new), &mut first).unwrap();
+        assert_eq!(work(&mut game, new, Action::GetRichQuick), Err(Refusal::AlreadyWorked));
         assert_eq!(
             coffee(&mut game, intern, new),
             Ok(vec![Event::Coffee { seat: 0, kind: Kind::GoldDigger }, Event::GotRich { seat: 0, hired: 2 }])
         );
-        // It stays in the resume, and has had its coffee.
+        // It stays in the company, still waiting for its own Management, and has had its coffee.
         let card = game.card(new).unwrap();
-        assert_eq!((card.place, card.fresh), (Place::Resume(0), false));
+        assert_eq!((card.place, card.ready, card.fresh), (Place::Company(0), false, false));
         assert!(!game.card(intern).unwrap().ready);
-        assert_eq!(game.count(Place::Resume(0)), 5);
+        assert_eq!(coffee(&mut game, intern, new), Err(Refusal::AlreadyWorked));
     }
 
     #[test]
     fn an_intern_does_not_serve_an_intern() {
         let (mut game, intern) = managing(Kind::Intern);
-        let other = give(&mut game, Kind::Intern, Place::Resume(0));
+        let other = give(&mut game, Kind::Intern, Place::Company(0));
         game.card_mut(other).unwrap().fresh = true;
         let intent = Intent::Work { worker: other, intern: Some(intern), action: Action::GetRichQuick };
         assert_eq!(game.play(0, intent, &mut first), Err(Refusal::InternForIntern));

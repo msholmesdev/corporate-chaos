@@ -3,7 +3,7 @@
 # `corporate-chaos-windows-x86_64.zip` for a program of exactly that name, so it changes
 # only together with NAME in scripts/ship.ts.
 name = "corporate-chaos"
-version = "0.1.0"
+version = "0.2.0"
 description = "Corporate Chaos, the desktop shell: a window on the built client"
 edition = "2024"
 rust-version = "1.92"

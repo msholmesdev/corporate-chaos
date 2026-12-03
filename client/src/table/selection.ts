@@ -6,7 +6,7 @@
 
 import type { Order } from "../net/useIntents.ts";
 
-/** Who is being put to work: an employee, and the Intern serving it when it works from the resume. */
+/** Who is being put to work: an employee, and the Intern serving it when it is new to the company. */
 export interface Worker {
   worker: bigint;
   intern: bigint | undefined;
@@ -14,7 +14,7 @@ export interface Worker {
 
 export type Selection =
   | { stage: "idle" }
-  /** An Intern was clicked: which new employee in the resume gets the coffee? */
+  /** An Intern was clicked: which employee new to the company gets the coffee? */
   | { stage: "coffee"; intern: bigint }
   /** A Gamer or a Karen: the board, or the other thing? */
   | ({ stage: "either"; key: "gamer" | "karen" } & Worker)
@@ -102,8 +102,13 @@ export function clickCompany(selection: Selection, card: bigint): Outcome {
 }
 
 /** An employee of your own resume was clicked, while it wasn't being employed. */
-export function clickResume(selection: Selection, card: { id: bigint; key: string; fresh: boolean }): Outcome {
-  if (selection.stage === "give") return { next: { stage: "boss", give: card.id, ...who(selection) } };
+export function clickResume(selection: Selection, card: bigint): Outcome {
+  if (selection.stage === "give") return { next: { stage: "boss", give: card, ...who(selection) } };
+  return { next: selection };
+}
+
+/** An employee of your own company was clicked while an Intern waits to serve: a new one takes the coffee. */
+export function clickNewcomer(selection: Selection, card: { id: bigint; key: string; fresh: boolean }): Outcome {
   if (selection.stage === "coffee" && card.fresh) return begin(card.key, { worker: card.id, intern: selection.intern });
   return { next: selection };
 }
@@ -121,7 +126,7 @@ export function prompt(selection: Selection): string | undefined {
     case "idle":
       return undefined;
     case "coffee":
-      return "Bring coffee: pick an employee new to your resume this turn.";
+      return "Bring coffee: pick an employee who joined your company this turn.";
     case "either":
       return selection.key === "gamer"
         ? "Level up a representative, or hire 1?"

@@ -85,6 +85,22 @@ impl Kind {
         }
     }
 
+    /// Its work in a few words, for the face of a small card. [`Kind::text`] is the whole of it.
+    pub const fn brief(self) -> &'static str {
+        match self {
+            Kind::GoldDigger => "Hire 2",
+            Kind::Pirate => "Steal 1 from a company",
+            Kind::Politician => "Trade 1 for 2 from a resume",
+            Kind::Thief => "Steal 1 from a resume and employ it",
+            Kind::Farmer => "Hire 1, then employ 1",
+            Kind::Lawyer => "Employ 2",
+            Kind::Gamer => "A rep up 1, or hire 1",
+            Kind::Karen => "A rep down 1, or employ 1",
+            Kind::TaxiDriver => "Move a guild's lowest rep",
+            Kind::Intern => "Work someone employed this turn",
+        }
+    }
+
     /// What its work does, as the card says it.
     pub const fn text(self) -> &'static str {
         match self {
@@ -97,7 +113,7 @@ impl Kind {
             Kind::Gamer => "Move a representative up 1 level in their guild, or hire 1 employee.",
             Kind::Karen => "Move a representative down 1 level in their guild, or employ 1 employee.",
             Kind::TaxiDriver => "Transfer the lowest representative of a guild to the bottom of another guild.",
-            Kind::Intern => "Work an employee that was added to your resume this turn.",
+            Kind::Intern => "Work an employee added to your company this turn.",
         }
     }
 }
@@ -113,6 +129,14 @@ mod tests {
             assert_eq!(Kind::from_code(kind.code()), Some(kind));
         }
         assert_eq!(Kind::from_code(10), None);
+    }
+
+    #[test]
+    fn a_brief_fits_a_small_card() {
+        for kind in Kind::ALL {
+            assert!(!kind.brief().is_empty());
+            assert!(kind.brief().len() <= 36, "{}'s brief is long", kind.name());
+        }
     }
 
     #[test]

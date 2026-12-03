@@ -16,4 +16,5 @@ export default __t.row({
   chair: __t.u8(),
   kind: __t.u8(),
   ready: __t.bool(),
+  fresh: __t.bool(),
 });

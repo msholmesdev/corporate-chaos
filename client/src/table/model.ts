@@ -19,6 +19,8 @@ export interface CompanyRow {
   chair: number;
   kind: number;
   ready: boolean;
+  /** Joined this turn, so an Intern may serve it. */
+  fresh: boolean;
 }
 
 export interface RepRow {
@@ -112,4 +114,17 @@ export function guilds(reps: readonly RepRow[], all: readonly Boss[], kindCount:
 /** The boss whose representatives a kind is, if any. */
 export function ownerOf(kind: number, all: readonly Boss[]): Boss | undefined {
   return all.find((boss) => boss.kind === kind);
+}
+
+/** Where the representative at `index` of a guild's stack of `count`, from the top, stands, in words. */
+export function place(index: number, count: number, guild: string): string {
+  if (index === 0) return `Leads the ${guild} guild`;
+  if (index === count - 1) return `At the bottom of the ${guild} guild`;
+  return `${ordinal(index + 1)} from the top of the ${guild} guild`;
+}
+
+function ordinal(n: number): string {
+  const tens = n % 100;
+  const suffix = tens >= 11 && tens <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+  return `${n}${suffix}`;
 }

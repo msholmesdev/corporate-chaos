@@ -11,4 +11,7 @@ pub struct Company {
     pub kind: u8,
     /// May still work this turn.
     pub ready: bool,
+    /// Joined this turn, so an Intern may work it. Defaulted for the rows from before it was a column.
+    #[default(false)]
+    pub fresh: bool,
 }
