@@ -8,8 +8,10 @@ and invites to a table, through the Clanker hub.
 
 ## Status
 
-Playable since 2026-12-01, on a local server only: a lobby, the game from the first turn to a win, two to six bosses.
-Nothing is on GitHub or on Maincloud yet. The art is the ten cards and the card back from the two old prototypes
+Playable since 2026-12-01: a lobby, the game from the first turn to a win, two to six bosses. Released as `v0.1` on
+2026-12-02: public at `msholmesdev/corporate-chaos`, its module on Maincloud as `corporate-chaos`, a line in the Clanker
+catalog, so it is on the games page and in the launcher, and a player signs in with their Clanker account and has the
+Clanker hub's friends and invites (the engine's decision A136). The art is the ten cards and the card back from the two old prototypes
 (`C:\coding\react\guild-wars` and `guild-wars-2`); nothing else of theirs is used.
 
 ## The game
@@ -131,14 +133,15 @@ In `client/`:
 
 ## Releasing
 
-Not done yet, and each step is the owner's call:
+Done once, for `v0.1` on 2026-12-02. Each new release is the owner's call:
 
-1. A GitHub repository, `msholmesdev/corporate-chaos`, public so the launcher reads its releases with no token.
-2. The module on Maincloud as `corporate-chaos`, which `client/.env.production` already names:
-   `spacetime publish --server maincloud --module-path server corporate-chaos`.
-3. A tag `v0.1`, pushed: the workflow builds the three zips and `release.json` into a release.
-4. A line in the catalog, `C:\coding\clanker-games\catalog\catalog.json`:
-   `{ "title": "Corporate Chaos", "repository": "msholmesdev/corporate-chaos" }`.
+1. A module change that the old client can still use: `spacetime publish --server maincloud --module-path server
+   corporate-chaos`. Never `--delete-data` there: it deletes every player's tables and makes a new owner.
+2. A tag `vN`, pushed: `.github/workflows/ship.yml` builds Windows, Linux and the web and makes the release with
+   `release.json`, which the launcher and the games page read. The page picks it up on its next build, daily or on a
+   push to the catalog.
+3. `package-lock.json` is made with no `node_modules` present, or npm leaves the other platforms' native packages
+   without an address (npm/cli#4828) and the Linux builds find no binding.
 
 ## Known gaps
 
